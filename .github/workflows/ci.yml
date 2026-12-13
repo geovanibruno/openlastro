@@ -61,3 +61,11 @@ jobs:
           psql -X -h localhost -U postgres -d ol_test -f crates/postgres/tests/identity.sql
         env:
           PGPASSWORD: disposable
+      - name: Verify transactional bootstrap in a disposable database
+        env:
+          PGPASSWORD: disposable
+          OL_TEST_URL: postgresql://olsetup:disposable@127.0.0.1:5432/ol_boot
+        run: |
+          psql -X -h localhost -U postgres -c "CREATE ROLE olsetup LOGIN PASSWORD 'disposable'"
+          createdb -h localhost -U postgres -O olsetup ol_boot
+          cargo test --locked --test bootstrap -- --ignored

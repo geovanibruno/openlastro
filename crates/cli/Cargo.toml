@@ -10,3 +10,4 @@ workspace = true
 
 [dependencies]
 openlastro-core = { path = "../core" }
+openlastro-postgres = { path = "../postgres" }

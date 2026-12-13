@@ -11,3 +11,5 @@ workspace = true
 [dependencies]
 openlastro-domain = { path = "../domain" }
 openlastro-core = { path = "../core" }
+postgres = "0.19"
+sha2 = "0.11"

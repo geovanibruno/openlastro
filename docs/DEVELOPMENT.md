@@ -1,11 +1,11 @@
 # Development
 
-Use rustup to provision Rust 1.90.0 from rust-toolchain.toml. The workspace currently has no external crate dependencies.
+Use rustup to provision Rust 1.90.0 from rust-toolchain.toml. Use the locked PostgreSQL driver and SHA-256 dependency.
 
 ## Prerequisites
 
 - Git and a Rust stable toolchain with rustfmt and Clippy. Run rustc --version from the project root to activate the pin.
-- Windows requires the MSVC C++ build tools and Windows SDK. macOS requires Command Line Tools. Linux requires a C toolchain and linker.
+- Windows supports MSVC with the Windows SDK or Rust GNU with MinGW-w64 on PATH. macOS requires Command Line Tools. Linux requires a C toolchain and linker.
 - Install PostgreSQL separately and make psql and backup tools available. Use dedicated disposable databases for integration tests. Docker is optional.
 - Use synthetic data and separate credentials for catalog setup, schema deployment and normal service access. Keep secrets outside the repository.
 
@@ -33,3 +33,18 @@ The CI workflow specifies Linux integration tests and native Windows and macOS b
 Keep catalog and local infrastructure migrations in separate ordered directories. Apply each once and verify checksums. User model changes follow [D04](adr/0003-evolution.md). Test upgrades from supported releases and restore into isolated databases before changing production systems.
 
 Use semantic versioning for shipped releases. Publish native binaries, checksums and sample settings without credentials. No release is implied by a development checkpoint.
+
+## Local catalog bootstrap
+
+Use a dedicated empty UTF-8 database owned by a login without superuser,
+role creation, database creation, replication or RLS bypass privileges.
+Set OL_BOOTSTRAP_URL privately to a PostgreSQL URL with an explicit
+127.0.0.1 or ::1 host. Only local plaintext transport is supported.
+Run `cargo run -p openlastro-cli -- init sample owner` and capture stdout
+directly in a secret store. The token is returned once. A duplicate call
+checks migration hashes and fails without issuing another credential.
+
+For the destructive integration test set OL_TEST_URL to a separate fresh
+disposable database under the same restrictions. Run
+`cargo test --test bootstrap -- --ignored`. Discard this test database
+afterwards because the test intentionally corrupts a migration checksum.

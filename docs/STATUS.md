@@ -2,7 +2,7 @@
 
 ## Milestone
 
-Workspace foundation for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. One dedicated database per active system. No intermediate releases.
+Block 02 catalog bootstrap for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. One dedicated database per active system. No intermediate releases.
 
 ## Delivered in this working tree
 
@@ -15,15 +15,21 @@ Workspace foundation for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. One 
 - Initial name validation and typed table planning tests for categories and duplicate fields.
 - Destination identity and deployment marker DDL with a rollback test.
 
-- Catalog installation and client registries with deferred subtype validation. No administrator privileges are assigned yet.
+- Catalog installation and client registries with deferred subtype validation. Local CLI bootstrap adds tracked migrations, a SHA-256 verifier, an installation self-grant and audit in one transaction.
 
 ## Next task
 
-Verify the registry CI job. Add credential verifiers, actions, positive grants and bootstrap audit, then implement the transactional bootstrap service. Keep secrets out of logs. Extend the bootstrap-only kind checks and deferred triggers when introducing groups and systems.
+Block 03. Add runtime roles, authentication, rotation, expiry, revocation,
+group subtypes and effective grant discovery through authenticated REST.
 
 ## Verification and limitations
 
-Local checks cover staged whitespace, Markdown paths and fences. Rust and PostgreSQL were unavailable on the initial Windows host. GitHub Actions run 49173670028 passed formatting, Clippy, three Rust tests and release builds on Linux, macOS and Windows, plus PostgreSQL 17 destination checks. The registry follows in a separate change. No release is available. CLI and server exit with a development message. The planner has no JSON transport, authorization or persistent plans yet. The SQL fixture tests constraints only. Concurrent claims, migration tracking and recovery remain unverified.
+CI run 49173963673 passed on 50657f7. Windows GNU Rust 1.90.0 and
+PostgreSQL 17.6 passed the baseline workspace checks and both SQL fixtures.
+The bootstrap integration test passed rollback, concurrent initialization,
+verifier, grant, audit and checksum drift checks. CLI smoke tests confirmed
+superuser rejection and restricted owner success. Hosted checks for new
+commits remain pending. No runtime server, destinations or release yet.
 
 ## Deferred questions
 
