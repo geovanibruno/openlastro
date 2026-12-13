@@ -48,3 +48,26 @@ For the destructive integration test set OL_TEST_URL to a separate fresh
 disposable database under the same restrictions. Run
 `cargo test --test bootstrap -- --ignored`. Discard this test database
 afterwards because the test intentionally corrupts a migration checksum.
+
+## Loopback identity service
+
+Create a separate unprivileged login for runtime access. As the catalog
+owner, connect psql to the initialized database and run
+`psql -X -v runtime=olruntime -f crates/postgres/runtime.sql`, substituting
+the actual role. Set OL_RUNTIME_URL to its local connection URL in a
+separate process without bootstrap credentials. Run
+`cargo run -p openlastro-server` and stop with Ctrl+C.
+
+GET /health and /ready on http://127.0.0.1:8787 are public. Use an
+Authorization header with Bearer followed by the token for GET /api/v1/me
+and /api/v1/me/capabilities. Grants are pairs of object ID and action.
+POST /api/v1/me/rotate replaces the caller's token and preserves expiry.
+Capture the token field privately. POST /api/v1/me/revoke invalidates the
+caller immediately. Both can lock out the only administrator if the last
+credential is lost. Invalid credentials return 401. Storage failure returns 503.
+
+Windows smoke test (disposable database only): build the workspace, set
+OL_BOOTSTRAP_URL and psql environment variables for the same fresh database
+and owner, plus OL_RUNTIME_ROLE and OL_RUNTIME_URL for the separate runtime
+login. Run `./crates/server/smoke.ps1`. It starts and stops a temporary
+server and revokes the only credential. Expect REST smoke passed.

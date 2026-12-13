@@ -11,3 +11,7 @@ workspace = true
 [dependencies]
 openlastro-core = { path = "../core" }
 openlastro-postgres = { path = "../postgres" }
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
+serde_json = "1"
+postgres = "0.19"

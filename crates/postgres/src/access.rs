@@ -109,3 +109,13 @@ pub fn execute(db: &mut Client, token: &str, operation: Operation) -> Result<Res
         replacement,
     })
 }
+pub fn verify_runtime(db: &mut Client) -> Result<(), Error> {
+    let role_ok:bool=db.query_one("SELECT NOT rolsuper AND NOT rolcreaterole AND NOT rolcreatedb
+            AND NOT has_schema_privilege('catalog','CREATE') AND has_schema_privilege('catalog','USAGE')
+            FROM pg_catalog.pg_roles WHERE rolname=current_user",&[])?.get(0);
+    if !role_ok {
+        return Err(Error::Storage);
+    }
+    db.query("SELECT 1 FROM catalog.effective_permissions LIMIT 0", &[])?;
+    Ok(())
+}

@@ -19,7 +19,7 @@ Block 03 identity and access for 0.1.0. Decisions D01–D15 accepted on 2026-12-
 
 ## Next task
 
-Expose identity and grants through authenticated loopback REST under a restricted runtime role.
+Block 04. Extend the object registry and implement approved destination claims, isolation and reconciliation. Test hidden object equivalence when resources exist.
 
 ## Verification and limitations
 
@@ -28,7 +28,7 @@ PostgreSQL 17.6 passed the baseline workspace checks and both SQL fixtures.
 The bootstrap integration test passed rollback, concurrent initialization,
 verifier, grant, audit and checksum drift checks. CLI smoke tests confirmed
 superuser rejection and restricted owner success. PostgreSQL tests also cover disabled clients and groups, group fallback, default deny, expiry, rotation, self-revocation and redacted denials. Fresh catalogs only. Hosted checks for new
-commits remain pending. No runtime server, destinations or release yet.
+commits remain pending. Loopback identity REST passed the Windows smoke test with a separate runtime role. Resource visibility, request correlation, destination handling and MCP remain pending.
 
 ## Deferred questions
 
