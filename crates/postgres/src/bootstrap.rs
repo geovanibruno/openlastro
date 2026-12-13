@@ -11,6 +11,7 @@ const MIGRATIONS: [&str; 3] = [
 pub enum Failure {
     Storage,
     IncompatibleRole,
+    NonEmptyDatabase,
     AlreadyInitialized,
     MigrationMismatch,
 }
@@ -73,6 +74,19 @@ fn bootstrap(db: &mut Client, installation: &str, client: &str) -> Result<String
             }
         }
         return Err(Failure::AlreadyInitialized);
+    }
+    if tx
+        .query_one(
+            "SELECT EXISTS (SELECT FROM pg_namespace
+        WHERE nspname NOT IN ('pg_catalog','public','information_schema') AND nspname !~ '^pg_')
+        OR EXISTS (SELECT FROM pg_class WHERE relnamespace='public'::regnamespace)
+        OR EXISTS (SELECT FROM pg_proc WHERE pronamespace='public'::regnamespace)
+        OR EXISTS (SELECT FROM pg_type WHERE typnamespace='public'::regnamespace)",
+            &[],
+        )?
+        .get::<_, bool>(0)
+    {
+        return Err(Failure::NonEmptyDatabase);
     }
     for sql in MIGRATIONS {
         tx.batch_execute(sql)?;

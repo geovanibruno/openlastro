@@ -2,7 +2,7 @@
 
 ## Milestone
 
-Block 03 identity and access for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. One dedicated database per active system. No intermediate releases.
+Block 04 destination claims for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. One dedicated database per active system. No intermediate releases.
 
 ## Delivered in this working tree
 
@@ -19,7 +19,7 @@ Block 03 identity and access for 0.1.0. Decisions D01–D15 accepted on 2026-12-
 
 ## Next task
 
-Block 04. Extend the object registry and implement approved destination claims, isolation and reconciliation. Test hidden object equivalence when resources exist.
+Extend the catalog registry with system and database subtypes. Persist pending bindings before claiming and verify them before activation through authenticated REST. Test hidden object equivalence when resources exist.
 
 ## Verification and limitations
 
@@ -28,7 +28,7 @@ PostgreSQL 17.6 passed the baseline workspace checks and both SQL fixtures.
 The bootstrap integration test passed rollback, concurrent initialization,
 verifier, grant, audit and checksum drift checks. CLI smoke tests confirmed
 superuser rejection and restricted owner success. PostgreSQL tests also cover disabled clients and groups, group fallback, default deny, expiry, rotation, self-revocation and redacted denials. Fresh catalogs only. Hosted checks for new
-commits remain pending. Loopback identity REST passed the Windows smoke test with a separate runtime role. Resource visibility, request correlation, destination handling and MCP remain pending.
+commits remain pending. Loopback identity REST passed the Windows smoke test with a separate runtime role. Destination adapter tests passed concurrent alias claims, isolation, reconnect, mismatched identity, changed head and checksum, and rejection of catalog bootstrap on a claimed database. Catalog binding, resource visibility, request correlation and MCP remain pending.
 
 ## Deferred questions
 

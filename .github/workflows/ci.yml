@@ -69,3 +69,12 @@ jobs:
           psql -X -h localhost -U postgres -c "CREATE ROLE olsetup LOGIN PASSWORD 'disposable'"
           createdb -h localhost -U postgres -O olsetup ol_boot
           cargo test --locked --test bootstrap -- --ignored
+      - name: Verify isolated destinations and concurrent aliases
+        env:
+          PGPASSWORD: disposable
+          OL_TEST_A: postgresql://olsetup:disposable@127.0.0.1:5432/ol_a
+          OL_TEST_B: postgresql://olsetup:disposable@127.0.0.1:5432/ol_b
+        run: |
+          createdb -h localhost -U postgres -O olsetup ol_a
+          createdb -h localhost -U postgres -O olsetup ol_b
+          cargo test --locked --test destinations -- --ignored

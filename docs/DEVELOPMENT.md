@@ -71,3 +71,8 @@ OL_BOOTSTRAP_URL and psql environment variables for the same fresh database
 and owner, plus OL_RUNTIME_ROLE and OL_RUNTIME_URL for the separate runtime
 login. Run `./crates/server/smoke.ps1`. It starts and stops a temporary
 server and revokes the only credential. Expect REST smoke passed.
+
+For the destination integration test set OL_TEST_A and OL_TEST_B to
+two distinct empty disposable databases owned by restricted setup roles.
+Run `cargo test --test destinations -- --ignored`. Discard both after
+the test. It commits synthetic identities and simulates marker drift.
