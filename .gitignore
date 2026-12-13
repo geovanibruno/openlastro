@@ -1,0 +1,16 @@
+/docs/CONTEXTO-INICIAL.md
+/target/
+.env
+.env.*
+!.env.example
+/openlastro.toml
+/secrets/
+/backups/
+/exports/
+*.dump
+*.sqlite*
+*.pem
+*.key
+*.log
+.DS_Store
+Thumbs.db
