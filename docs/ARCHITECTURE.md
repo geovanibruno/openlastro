@@ -17,7 +17,7 @@ flowchart TD
 
 ## Runtime
 
-A modular monolith keeps authorization, validation and history consistent. The planned Cargo workspace has five crates.
+A modular monolith keeps authorization, validation and history consistent. The Cargo workspace has five crates. The boundaries below describe their intended responsibilities.
 
 | Crate | Boundary |
 | --- | --- |

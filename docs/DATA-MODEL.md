@@ -1,6 +1,6 @@
 # Catalog and record model
 
-**Design for 0.1.0.** D01–D15 are accepted. Physical constraints and interface details still need implementation tests. No DDL has been applied.
+**Design for 0.1.0.** D01–D15 are accepted. Physical constraints and interface details still need implementation tests. The first [destination migration](../crates/postgres/migrations/system/0001_identity.sql) defines the local identity and deployment markers.
 
 ## Review focus
 

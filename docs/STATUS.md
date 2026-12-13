@@ -2,7 +2,7 @@
 
 ## Milestone
 
-Documentation foundation for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. One dedicated database per active system. No intermediate releases.
+Workspace foundation for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. One dedicated database per active system. No intermediate releases.
 
 ## Delivered in this working tree
 
@@ -11,13 +11,17 @@ Documentation foundation for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. 
 - Six [decision records](ARCHITECTURE.md#accepted-decisions) covering fifteen accepted decisions.
 - [Relational model](DATA-MODEL.md) reviewed, including retirement and declared indexes. Compact planning contracts remain a proposal.
 
+- Five Rust crates and a three-platform CI definition with a PostgreSQL 17 job.
+- Initial name validation and typed table planning tests for categories and duplicate fields.
+- Destination identity and deployment marker DDL with a rollback test.
+
 ## Next task
 
-Verify checkout integration and developer prerequisites. Preserve private local material. Confirm the upstream history before staging only project files. Then prepare the Rust workspace and PostgreSQL test environment as described in [development](DEVELOPMENT.md). Use the compact categories example as a planner contract test.
+Verify the [development checks](DEVELOPMENT.md) on a connected checkout. Then implement the catalog installation registry and bootstrap client with transactional subtype checks. Test invalid parentage, duplicate bootstrap and rollback before adding credentials and grants.
 
 ## Verification and limitations
 
-Documentation only. No executable, migrations, CI run or database tests yet. Validate links and formatting before committing. Confirm the active checkout and available tools on each machine.
+Local checks cover staged whitespace, Markdown paths and fences. Rust and PostgreSQL were unavailable on the initial Windows host. Check the branch CI results before merging. No release is available. CLI and server exit with a development message. The planner has no JSON transport, authorization or persistent plans yet. The SQL fixture tests constraints only. Concurrent claims, migration tracking and recovery remain unverified.
 
 ## Deferred questions
 

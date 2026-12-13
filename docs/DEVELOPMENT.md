@@ -1,10 +1,10 @@
 # Development
 
-The repository is in documentation review. The following build workflow is planned. Cargo commands require the future workspace.
+Use rustup to provision Rust 1.90.0 from rust-toolchain.toml. The workspace currently has no external crate dependencies.
 
 ## Prerequisites
 
-- Git and a Rust stable toolchain with rustfmt and Clippy. Pin the tested version when creating the workspace.
+- Git and a Rust stable toolchain with rustfmt and Clippy. Run rustc --version from the project root to activate the pin.
 - Windows requires the MSVC C++ build tools and Windows SDK. macOS requires Command Line Tools. Linux requires a C toolchain and linker.
 - Install PostgreSQL separately and make psql and backup tools available. Use dedicated disposable databases for integration tests. Docker is optional.
 - Use synthetic data and separate credentials for catalog setup, schema deployment and normal service access. Keep secrets outside the repository.
@@ -13,7 +13,7 @@ For a fresh checkout use `git clone https://github.com/geovanibruno/openlastro.g
 
 ## Checks
 
-During documentation review validate local links, Mermaid fences, decision references and whitespace. Once a Cargo workspace exists, run the following from the root.
+During documentation review validate local links, Mermaid fences, decision references and whitespace. Run the following from the root.
 
 ```sh
 cargo fmt --all -- --check
@@ -22,9 +22,11 @@ cargo test --workspace
 cargo build --workspace --release
 ```
 
+With PostgreSQL 17 and an empty disposable database, run `createdb ol_test` once and `psql -X -d ol_test -f crates/postgres/tests/identity.sql` for each check. The script tests a destination claim, rejects conflicting identities and invalid heads, and rolls back all DDL.
+
 Use real PostgreSQL for constraint, isolation, migration and recovery tests. Test denied calls, optimistic conflicts, atomic batches and a crash between destination commit and catalog publication. Run the public demonstration through MCP and compare REST outcomes.
 
-GitHub Actions should run Linux integration tests and native Windows and macOS builds and tests. Add dependency advisories and license checks before releasing. Commit Cargo.lock and review changes.
+The CI workflow specifies Linux integration tests and native Windows and macOS builds and tests. Add dependency advisories and license checks before releasing. Commit Cargo.lock and review changes.
 
 ## Migrations and distribution
 
