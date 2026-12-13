@@ -15,13 +15,15 @@ Workspace foundation for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. One 
 - Initial name validation and typed table planning tests for categories and duplicate fields.
 - Destination identity and deployment marker DDL with a rollback test.
 
+- Catalog installation and client registries with deferred subtype validation. No administrator privileges are assigned yet.
+
 ## Next task
 
-Verify the [development checks](DEVELOPMENT.md) on a connected checkout. Then implement the catalog installation registry and bootstrap client with transactional subtype checks. Test invalid parentage, duplicate bootstrap and rollback before adding credentials and grants.
+Verify the registry CI job. Add credential verifiers, actions, positive grants and bootstrap audit, then implement the transactional bootstrap service. Keep secrets out of logs. Extend the bootstrap-only kind checks and deferred triggers when introducing groups and systems.
 
 ## Verification and limitations
 
-Local checks cover staged whitespace, Markdown paths and fences. Rust and PostgreSQL were unavailable on the initial Windows host. Check the branch CI results before merging. No release is available. CLI and server exit with a development message. The planner has no JSON transport, authorization or persistent plans yet. The SQL fixture tests constraints only. Concurrent claims, migration tracking and recovery remain unverified.
+Local checks cover staged whitespace, Markdown paths and fences. Rust and PostgreSQL were unavailable on the initial Windows host. GitHub Actions run 49173670028 passed formatting, Clippy, three Rust tests and release builds on Linux, macOS and Windows, plus PostgreSQL 17 destination checks. The registry follows in a separate change. No release is available. CLI and server exit with a development message. The planner has no JSON transport, authorization or persistent plans yet. The SQL fixture tests constraints only. Concurrent claims, migration tracking and recovery remain unverified.
 
 ## Deferred questions
 

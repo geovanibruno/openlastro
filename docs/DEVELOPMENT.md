@@ -22,7 +22,7 @@ cargo test --workspace
 cargo build --workspace --release
 ```
 
-With PostgreSQL 17 and an empty disposable database, run `createdb ol_test` once and `psql -X -d ol_test -f crates/postgres/tests/identity.sql` for each check. The script tests a destination claim, rejects conflicting identities and invalid heads, and rolls back all DDL.
+With PostgreSQL 17 and an empty disposable database, run `createdb ol_test` once and run both `psql -X -d ol_test -f crates/postgres/tests/registry.sql` and `psql -X -d ol_test -f crates/postgres/tests/identity.sql`. The first tests catalog subtypes and singleton installation. The second tests a destination claim, rejects conflicting identities and invalid heads, and rolls back all DDL.
 
 Use real PostgreSQL for constraint, isolation, migration and recovery tests. Test denied calls, optimistic conflicts, atomic batches and a crash between destination commit and catalog publication. Run the public demonstration through MCP and compare REST outcomes.
 

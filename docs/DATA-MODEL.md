@@ -41,6 +41,8 @@ U = uuid, T = text, I = integer, L = bigint, B = boolean, Z = timestamptz, J = j
 
 ## Registry
 
+The [initial registry migration](../crates/postgres/migrations/catalog/0001_registry.sql) supports only installation objects and client principals. Extend both kind checks and subtype validation as each resource is added.
+
 | Relation | Columns | Keys and references |
 | --- | --- | --- |
 | objects | id U, kind T, parent_id U?, retired_at Z? | P id, A (id, kind), parent_id → objects |
