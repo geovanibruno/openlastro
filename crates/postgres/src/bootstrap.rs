@@ -1,9 +1,10 @@
 use postgres::{Client, NoTls};
 use sha2::Digest;
 
-const MIGRATIONS: [&str; 2] = [
+const MIGRATIONS: [&str; 3] = [
     super::REGISTRY,
     include_str!("../migrations/catalog/0002_access.sql"),
+    include_str!("../migrations/catalog/0003_groups.sql"),
 ];
 
 #[derive(Debug, PartialEq)]
