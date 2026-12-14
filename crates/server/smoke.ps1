@@ -23,6 +23,10 @@ try {
             if ((Invoke-RestMethod "$systems/$($item.id)" -Headers $headers).name -ne $name) { throw 'System mismatch' }
         }
         if ((Invoke-RestMethod $systems -Headers $headers).systems.Count -ne 2) { throw 'Missing systems' }
+        $plan = Invoke-RestMethod "$systems/$($item.id)/schema/plans" -Method Post -ContentType application/json -Headers $headers -Body '{"changes":[{"create_table":{"name":"contracts","columns":[{"name":"label","type":"text"}]}}]}'
+        if ($plan.status -ne 'ready' -or !$plan.plan_id) { throw 'Missing plan' }
+        $applied = Invoke-RestMethod "$systems/$($item.id)/schema/plans/$($plan.plan_id)/apply" -Method Post -Headers $headers
+        if ($applied.version -ne 1) { throw 'Deployment failed' }
         'System registration passed'
     }
     $next = (Invoke-RestMethod "$me/rotate" -Method Post -Headers $headers).token

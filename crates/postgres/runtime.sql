@@ -13,4 +13,12 @@ GRANT UPDATE (status) ON catalog.systems TO :"runtime";
 GRANT SELECT ON catalog.tables, catalog.columns, catalog.keys, catalog.key_columns,
     catalog.relationships, catalog.relationship_columns, catalog.indexes, catalog.index_columns,
     catalog.constraints, catalog.constraint_columns TO :"runtime";
+GRANT SELECT, INSERT ON catalog.schema_versions, catalog.schema_changes, catalog.schema_deployments TO :"runtime";
+GRANT UPDATE (status,applied_at) ON catalog.schema_versions TO :"runtime";
+GRANT UPDATE (current_version_id) ON catalog.systems TO :"runtime";
+GRANT UPDATE (retired_at) ON catalog.objects TO :"runtime";
+GRANT UPDATE (finished_at) ON catalog.schema_deployments TO :"runtime";
+GRANT INSERT ON catalog.tables, catalog.columns, catalog.keys, catalog.key_columns,
+    catalog.relationships, catalog.relationship_columns, catalog.indexes, catalog.index_columns,
+    catalog.constraints, catalog.constraint_columns TO :"runtime";
 COMMIT;

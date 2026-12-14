@@ -87,3 +87,12 @@ jobs:
           createdb -h localhost -U postgres -O olsetup ol_registry
           createdb -h localhost -U postgres -O olsetup ol_destination
           cargo test --locked --test systems -- --ignored
+      - name: Recover model publication without DDL replay
+        env:
+          PGPASSWORD: disposable
+          OL_TEST_URL: postgresql://olsetup:disposable@127.0.0.1:5432/ol_models
+          OL_TEST_A: postgresql://olsetup:disposable@127.0.0.1:5432/ol_records
+        run: |
+          createdb -h localhost -U postgres -O olsetup ol_models
+          createdb -h localhost -U postgres -O olsetup ol_records
+          cargo test --locked --test deployment -- --ignored

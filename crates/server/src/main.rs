@@ -63,6 +63,20 @@ async fn api(
             )?;
             return Ok(json!({"id":created.id,"name":created.name}));
         }
+        if path.as_str().ends_with("/apply") {
+            let parts: Vec<_> = uri.path().split('/').collect();
+            return openlastro_postgres::apply::apply(
+                &mut db,
+                &app.targets,
+                &res.identity,
+                parts[4],
+                parts[7],
+            );
+        }
+        if path.as_str().ends_with("/schema/plans") {
+            let system = uri.path().split('/').nth(4).ok_or(access::Error::Invalid)?;
+            return openlastro_postgres::plans::plan(&mut db, &res.identity, system, &body);
+        }
         if path.as_str().starts_with("/api/v1/systems") {
             let filter = uri.path().strip_prefix("/api/v1/systems/");
             let items: Vec<_> = systems::visible(&mut db, &res.identity, filter)?
@@ -127,6 +141,8 @@ async fn main() -> Result<(), &'static str> {
         .route("/api/v1/me/revoke", post(api))
         .route("/api/v1/systems", get(api).post(api))
         .route("/api/v1/systems/{id}", get(api))
+        .route("/api/v1/systems/{id}/schema/plans", post(api))
+        .route("/api/v1/systems/{id}/schema/plans/{plan}/apply", post(api))
         .with_state(App {
             targets: Arc::new(targets),
             db,

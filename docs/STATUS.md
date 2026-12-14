@@ -2,7 +2,7 @@
 
 ## Milestone
 
-Block 05 relational metadata for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. One dedicated database per active system. No intermediate releases.
+Block 06 model deployment for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. One dedicated database per active system. No intermediate releases.
 
 ## Delivered in this working tree
 
@@ -17,11 +17,11 @@ Block 05 relational metadata for 0.1.0. Decisions D01–D15 accepted on 2026-12-
 
 - Catalog installation and client registries with deferred subtype validation. Local CLI bootstrap adds tracked migrations, a SHA-256 verifier, an installation self-grant and audit in one transaction.
 
-- Catalog migrations 0005 and 0006 define scoped columns, keys, indexes, relationships, checks, snapshots, ordered changes and lifecycle guards. The systems fixture tests composite mappings, invalid ordinals, required fields, unsafe retirement, unpublished heads and immutable applied changes. Validation currently scans all component groups per deferred event. No public modeling endpoint yet.
+- Catalog migrations 0005 and 0006 define scoped columns, keys, indexes, relationships, checks, snapshots, ordered changes and lifecycle guards. The systems fixture tests composite mappings, invalid ordinals, required fields, unsafe retirement, unpublished heads and immutable applied changes. Validation currently scans all component groups per deferred event. REST plans and apply support typed table creation and safe retirement. Core tests compare default expansion and composite types. Deployment tests cover local commit followed by failed publication, recovery, stale plans, field retirement and removed index detection. REST smoke created a contracts table. Checks currently support numeric comparisons against integers only. Drift blocks deployment pending operator reconciliation.
 
 ## Next task
 
-Block 06. Expand and persist typed plans, compile transactional DDL and publish normalized definitions. Test stale plans and reconciliation after local commit.
+Blocks 07 and 08. Add local audit, history and retry receipts before enabling record writes. Gate operations on current grants, verified identity, model head and physical inspection.
 
 ## Verification and limitations
 

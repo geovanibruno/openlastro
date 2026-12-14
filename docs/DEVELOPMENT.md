@@ -98,3 +98,20 @@ to recover a previously claimed binding without checking its identity.
 Set both disposable destination variables to include registration in the
 Windows smoke test. For the recovery test use fresh OL_TEST_URL and
 OL_TEST_A databases and run `cargo test --test systems -- --ignored`.
+
+## Modeling
+
+With manage_system, POST /api/v1/systems/{id}/schema/plans with the
+[compact request](ARCHITECTURE.md#minimal-model-requests). A ready
+response contains plan_id, base_version, defaults and effective changes.
+A blocked response contains issues. POST to the same path suffixed with
+/{plan_id}/apply to publish. Retry that exact URL after interrupted
+publication. Replan after a stale version. Drift requires reconciliation.
+
+Supported changes are create_table, retire_table (name) and retire_column
+(table and column). Required fields are the default. The
+[deployment fixture](../crates/postgres/tests/deployment.rs) demonstrates
+decimal parameters, ordered keys, relationships, indexes and numeric checks
+with integer constants. Existing fields cannot be retyped or dropped.
+The first deployment creates the data schema. Use two fresh databases as
+for the systems test and run `cargo test --test deployment -- --ignored`.
