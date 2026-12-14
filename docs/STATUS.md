@@ -1,9 +1,9 @@
 # Current status
 
-## Block 11 local handoff
+## Block 12 experimental pilot
 
 The [Windows walkthrough](HANDOFF.md) provisions a disposable development
-installation for functional testing. No release or deployment has been made.
+installation for functional testing. The maintainer authorized a 0.1.0 pilot for cloud testing. [Debian setup](VPS.md) targets a fresh VPS and private SSH forwarding. No infrastructure has been purchased or deployed.
 D01–D15 remain accepted. Follow [development](DEVELOPMENT.md) for individual
 checks and [OpenAPI](openapi.json) for the loopback operation names.
 
@@ -51,12 +51,10 @@ accepted the OpenAPI document and portable schema.
   Metadata for limited readers omits relationship and constraint details.
 - OpenAPI specifies top-level inputs. Nested modeling and record examples
   are in the fixtures. Error correlation depends on a catalog connection.
-  Hosted checks for local commits and native checks outside Windows are
-  pending. The baseline hosted run was 49173963673 on 50657f7.
+  Hosted run 49193506896 passed on 0268cbb across Windows, Linux, macOS and PostgreSQL 17. The distribution workflow includes license notices and SHA-256 checksums.
 
 ## Next task
 
-Stop at the block 11 handoff. Wait for maintainer functional feedback
-before block 12, including hardening, restore rehearsal and release review.
+Verify native packages and the Debian recovery rehearsal in CI, then publish the pilot. Gather feedback before data migration.
 Configurable history and generic evidence enforcement remain deferred
 under [D06 and D07](adr/0004-history.md).

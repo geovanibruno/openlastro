@@ -449,7 +449,7 @@ dependencies = [
 
 [[package]]
 name = "openlastro-cli"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "openlastro-core",
  "openlastro-postgres",
@@ -459,7 +459,7 @@ dependencies = [
 
 [[package]]
 name = "openlastro-core"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "openlastro-domain",
  "serde",
@@ -468,11 +468,11 @@ dependencies = [
 
 [[package]]
 name = "openlastro-domain"
-version = "0.1.0-dev"
+version = "0.1.0"
 
 [[package]]
 name = "openlastro-postgres"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "openlastro-core",
  "openlastro-domain",
@@ -483,7 +483,7 @@ dependencies = [
 
 [[package]]
 name = "openlastro-server"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "axum",
  "openlastro-core",

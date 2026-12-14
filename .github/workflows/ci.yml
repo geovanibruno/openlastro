@@ -29,6 +29,24 @@ jobs:
       - run: cargo test --locked --workspace
       - run: cargo build --locked --workspace --release
 
+      - name: Package native clients and server
+        if: runner.os != 'macOS'
+        run: python deploy/package.py
+      - name: Test Debian installation and recover a physical backup
+        if: runner.os == 'Linux'
+        run: |
+          set -eu
+          mkdir target/pilot
+          tar -xzf target/dist/*.tar.gz -C target/pilot --strip-components=1
+          cp deploy/debian/test.* target/pilot/
+          docker run --rm -v "$PWD/target/pilot:/tmp/pilot:ro" debian:13-slim bash /tmp/pilot/test.sh
+      - uses: actions/upload-artifact@v4
+        if: runner.os != 'macOS'
+        with:
+          name: native-${{ runner.os }}
+          path: target/dist/*
+          if-no-files-found: error
+
   postgres:
     runs-on: ubuntu-latest
     services:
@@ -107,3 +125,28 @@ jobs:
           createdb -h localhost -U postgres -O olsetup ol_access
           createdb -h localhost -U postgres -O olsetup ol_business
           cargo test --locked --test records -- --ignored
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0'
+    needs: [rust, postgres]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: dist
+      - name: Publish verified pilot packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          cd dist
+          sha256sum openlastro-*.tar.gz openlastro-*.zip > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
+            --title "OpenLastro 0.1.0 - Self-hosted pilot" \
+            --notes "Experimental build for fresh installations. [Debian setup and backup](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/docs/VPS.md). Use a private SSH tunnel. Keep independent backups. No automatic upgrades or financial data migration." \
+            SHA256SUMS openlastro-*.tar.gz openlastro-*.zip

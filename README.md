@@ -6,9 +6,9 @@ OpenLastro gives agents and applications a common way to define what an organiza
 
 A **system of record** is the authoritative source for a defined set of facts. The tools that produce and consume those facts can change. Their replacements still need to understand the data, respect its constraints and trace earlier decisions.
 
-> **In development · targeting 0.1.0**
+> **0.1.0 · Experimental pilot**
 >
-> A local test build is ready for synthetic data. Follow the [Windows walkthrough](docs/HANDOFF.md) to start an isolated installation, test authenticated REST and MCP, and inspect portable export. See [implementation status](docs/STATUS.md) for limits.
+> Start with the [persistent Debian VPS guide](docs/VPS.md) for a private, always-on pilot. Follow the [Windows walkthrough](docs/HANDOFF.md) to start an isolated installation, test authenticated REST and MCP, and inspect portable export. See [implementation status](docs/STATUS.md) for limits.
 
 ## What agentic-first means
 

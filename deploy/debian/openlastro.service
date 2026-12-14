@@ -1,0 +1,20 @@
+[Unit]
+Description=OpenLastro pilot
+Requires=postgresql@17-openlastro.service
+After=postgresql@17-openlastro.service
+
+[Service]
+User=openlastro
+Group=openlastro
+EnvironmentFile=/etc/openlastro/server.env
+ExecStart=/usr/local/bin/openlastro-server
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
