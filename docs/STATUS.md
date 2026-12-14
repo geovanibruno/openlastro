@@ -2,7 +2,7 @@
 
 ## Milestone
 
-Block 04 destination claims for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. One dedicated database per active system. No intermediate releases.
+Block 05 relational metadata for 0.1.0. Decisions D01–D15 accepted on 2026-12-13. One dedicated database per active system. No intermediate releases.
 
 ## Delivered in this working tree
 
@@ -17,9 +17,11 @@ Block 04 destination claims for 0.1.0. Decisions D01–D15 accepted on 2026-12-1
 
 - Catalog installation and client registries with deferred subtype validation. Local CLI bootstrap adds tracked migrations, a SHA-256 verifier, an installation self-grant and audit in one transaction.
 
+- Catalog migrations 0005 and 0006 define scoped columns, keys, indexes, relationships, checks, snapshots, ordered changes and lifecycle guards. The systems fixture tests composite mappings, invalid ordinals, required fields, unsafe retirement, unpublished heads and immutable applied changes. Validation currently scans all component groups per deferred event. No public modeling endpoint yet.
+
 ## Next task
 
-Block 05. Extend resource subtypes to tables and columns and persist scoped relational definitions. Add immutable model snapshots before implementing deployment.
+Block 06. Expand and persist typed plans, compile transactional DDL and publish normalized definitions. Test stale plans and reconciliation after local commit.
 
 ## Verification and limitations
 

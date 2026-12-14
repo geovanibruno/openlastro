@@ -10,4 +10,7 @@ GRANT SELECT ON catalog.objects, catalog.installations, catalog.actions,
     catalog.systems, catalog.databases TO :"runtime";
 GRANT INSERT ON catalog.objects, catalog.systems, catalog.databases, catalog.permissions TO :"runtime";
 GRANT UPDATE (status) ON catalog.systems TO :"runtime";
+GRANT SELECT ON catalog.tables, catalog.columns, catalog.keys, catalog.key_columns,
+    catalog.relationships, catalog.relationship_columns, catalog.indexes, catalog.index_columns,
+    catalog.constraints, catalog.constraint_columns TO :"runtime";
 COMMIT;

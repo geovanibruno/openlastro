@@ -46,6 +46,11 @@ fn resume_after_claim() {
         Err(Error::Conflict)
     ));
     assert_eq!(systems::visible(&mut db, &actor, None).unwrap().len(), 1);
+    let mut metadata = db.transaction().unwrap();
+    metadata
+        .batch_execute(include_str!("components.sql"))
+        .unwrap();
+    metadata.rollback().unwrap();
     db.batch_execute("UPDATE catalog.permissions SET revoked_at=now()")
         .unwrap();
     assert!(systems::visible(&mut db, &actor, None).unwrap().is_empty());
