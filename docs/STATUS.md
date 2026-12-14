@@ -53,8 +53,16 @@ accepted the OpenAPI document and portable schema.
   are in the fixtures. Error correlation depends on a catalog connection.
   Hosted run 49193506896 passed on 0268cbb across Windows, Linux, macOS and PostgreSQL 17. The distribution workflow includes license notices and SHA-256 checksums.
 
+## Distribution and pilot
+
+[0.1.0](https://github.com/geovanibruno/openlastro/releases/tag/v0.1.0) was published as a prerelease from 2c30304 in run 49194877482 with Linux and Windows packages and checksums. Debian container checks verified a synthetic record and its history after physical restore. The locked dependency review included license metadata and comparison to RustSec 9af89d8. No real VM or provider billing test has been performed. The [constrained CI run](https://github.com/geovanibruno/openlastro/actions/runs/49195264668)
+on 9aae121 passed with 1 GiB memory, no swap and 0.25 CPU. Peak container
+memory including packages, cache and recovery was 774455296 bytes with
+zero OOM events. This small synthetic test excludes guest OS overhead.
+
 ## Next task
 
-[0.1.0](https://github.com/geovanibruno/openlastro/releases/tag/v0.1.0) was published as a prerelease from 2c30304 in run 49194877482 with Linux and Windows packages and checksums. Debian container checks verified a synthetic record and its history after physical restore. The locked dependency review included license metadata and comparison to RustSec 9af89d8. No real VM or provider billing test has been performed. Verify the constrained container run and gather pilot feedback before data migration.
+Select a private pilot host and monitor memory, disk and backup usage.
+Gather maintainer feedback before migrating financial records.
 Configurable history and generic evidence enforcement remain deferred
 under [D06 and D07](adr/0004-history.md).
