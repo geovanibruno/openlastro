@@ -4,9 +4,9 @@ import subprocess
 import sys
 
 
-def call(name, **body):
+def call(operation, **body):
     result = subprocess.run(
-        ["/usr/local/bin/openlastro-cli", "call", name],
+        ["/usr/local/bin/openlastro-cli", "call", operation],
         input=json.dumps(body), capture_output=True, text=True, check=True,
     )
     return json.loads(result.stdout)

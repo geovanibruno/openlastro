@@ -55,6 +55,6 @@ accepted the OpenAPI document and portable schema.
 
 ## Next task
 
-Run 49194025986 exposed invalid quoting in the initial Debian listener configuration. Retest the corrected installer and recovery before tagging. Gather feedback before data migration.
+Run 49194312918 reached Debian readiness after correcting the listener. The Python fixture had a duplicate name argument. Retest the corrected fixture and recovery before tagging. Gather feedback before data migration.
 Configurable history and generic evidence enforcement remain deferred
 under [D06 and D07](adr/0004-history.md).
