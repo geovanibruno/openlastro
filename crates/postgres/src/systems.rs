@@ -156,3 +156,102 @@ pub fn register(
         name: name.to_owned(),
     })
 }
+pub fn client(db: &mut Client, actor: &Identity, name: &str) -> Result<serde_json::Value, Error> {
+    use sha2::{Digest, Sha256};
+    let mut tx = db.transaction()?;
+    let root = authorize(&mut tx, actor)?.ok_or(Error::Hidden)?;
+    if Name::parse(name).is_none() {
+        return Err(Error::Invalid);
+    }
+    let row=tx.query_one("WITH p AS (INSERT INTO catalog.principals VALUES(gen_random_uuid(),'client','active') RETURNING id)
+        INSERT INTO catalog.clients(id,name) SELECT id,$1 FROM p RETURNING id::text,gen_random_uuid()::text||gen_random_uuid()::text",&[&name])?;
+    let id: &str = row.get(0);
+    let token: &str = row.get(1);
+    tx.execute(
+        "INSERT INTO catalog.credentials(client_id,public_prefix,secret_hash)
+        VALUES($1::text::uuid,$2,$3)",
+        &[
+            &id,
+            &&token[..12],
+            &Sha256::digest(token.as_bytes()).to_vec(),
+        ],
+    )?;
+    tx.execute(
+        "INSERT INTO audit.audit_events(client_id,credential_id,object_id,action,outcome)
+        VALUES($1::text::uuid,$2::text::uuid,$3::text::uuid,'create_client','success')",
+        &[&actor.client, &actor.credential, &root],
+    )?;
+    tx.commit()?;
+    Ok(serde_json::json!({"client_id":id,"token":token}))
+}
+
+pub fn grant(
+    db: &mut Client,
+    actor: &Identity,
+    system: &str,
+    input: &serde_json::Value,
+) -> Result<serde_json::Value, Error> {
+    let mut tx = db.transaction()?;
+    let row = crate::plans::lock(&mut tx, actor, system)?;
+    if !tx
+        .query_one(
+            "SELECT EXISTS(SELECT FROM catalog.effective_permissions
+        WHERE client_id::text=$1 AND object_id::text=$2 AND code='manage_system' AND grantable)",
+            &[&actor.client, &system],
+        )?
+        .get::<_, bool>(0)
+    {
+        return Err(Error::Hidden);
+    }
+    let (model, ids, _) = crate::plans::decode(
+        row.get::<_, Option<&str>>(2).ok_or(Error::Conflict)?,
+        row.get(6),
+    )?;
+    let client = input["client_id"].as_str().ok_or(Error::Invalid)?;
+    let mut grants = vec![(system, "discover_system")];
+    for item in input["tables"]
+        .as_array()
+        .filter(|v| !v.is_empty())
+        .ok_or(Error::Invalid)?
+    {
+        let t = model
+            .active(item["name"].as_str().ok_or(Error::Invalid)?)
+            .ok_or(Error::Hidden)?;
+        for action in ["read", "write"] {
+            if let Some(columns) = item.get(action) {
+                let cols = columns
+                    .as_array()
+                    .filter(|v| !v.is_empty())
+                    .ok_or(Error::Invalid)?;
+                grants.push((&ids[&t.name], action));
+                for col in cols {
+                    let field = t
+                        .field(col.as_str().ok_or(Error::Invalid)?)
+                        .ok_or(Error::Hidden)?;
+                    if model
+                        .retired_columns
+                        .contains(&(t.name.clone(), field.name.clone()))
+                    {
+                        return Err(Error::Hidden);
+                    }
+                    grants.push((&ids[&format!("{}.{}", t.name, field.name)], action));
+                }
+            }
+        }
+        if item["history"] == true {
+            grants.push((&ids[&t.name], "history"));
+        }
+    }
+    for (object, action) in grants {
+        tx.execute("INSERT INTO catalog.permissions(principal_id,action_id,object_id,object_kind,granted_by)
+            SELECT $1::text::uuid,a.id,o.id,o.kind,$2::text::uuid FROM catalog.actions a CROSS JOIN catalog.objects o
+            WHERE a.code=$3 AND o.id::text=$4 ON CONFLICT DO NOTHING",&[&client,&actor.client,&action,&object])?;
+    }
+    tx.execute(
+        "INSERT INTO audit.audit_events(client_id,credential_id,object_id,action,outcome)
+        VALUES($1::text::uuid,$2::text::uuid,$3::text::uuid,'grant_access','success')",
+        &[&actor.client, &actor.credential, &system],
+    )?;
+    tx.commit()?;
+    Ok(serde_json::json!({"granted":true}))
+}

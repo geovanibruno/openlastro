@@ -9,4 +9,5 @@ pub mod bootstrap;
 mod compiler;
 pub mod destination;
 pub mod plans;
+pub mod records;
 pub mod systems;

@@ -48,6 +48,33 @@ async fn api(
             _ => Operation::Discover,
         };
         let res = access::execute(&mut db, &token, op)?;
+        if method == axum::http::Method::POST
+            && matches!(
+                path.as_str().rsplit('/').next(),
+                Some("batch" | "query" | "history" | "grants" | "clients")
+            )
+        {
+            let data: Value = serde_json::from_slice(&body).map_err(|_| access::Error::Invalid)?;
+            if path.as_str() == "/api/v1/clients" {
+                return systems::client(
+                    &mut db,
+                    &res.identity,
+                    data["name"].as_str().ok_or(access::Error::Invalid)?,
+                );
+            }
+            let parts: Vec<_> = uri.path().split('/').collect();
+            if parts[5] == "grants" {
+                return systems::grant(&mut db, &res.identity, parts[4], &data);
+            }
+            return openlastro_postgres::records::execute(
+                &mut db,
+                &app.targets,
+                &res.identity,
+                parts[4],
+                parts[5],
+                &data,
+            );
+        }
         if path.as_str() == "/api/v1/systems" && method == axum::http::Method::POST {
             let data: Value = serde_json::from_slice(&body).map_err(|_| access::Error::Invalid)?;
             if data.as_object().map(|m| m.len()) != Some(3) || data["grant_self"] != "manage_system"
@@ -132,6 +159,12 @@ async fn main() -> Result<(), &'static str> {
             .map(|name| (name.to_ascii_lowercase(), v))
     }))
     .map_err(|_| "Invalid destination")?;
+    let targets = targets
+        .with_runtime(std::env::vars().filter_map(|(k, v)| {
+            k.strip_prefix("OL_DATA_")
+                .map(|name| (name.to_ascii_lowercase(), v))
+        }))
+        .map_err(|_| "Invalid data role")?;
     let router = Router::new()
         .route("/health", get(|| async { Json(json!({"ok":true})) }))
         .route("/ready", get(api))
@@ -143,6 +176,11 @@ async fn main() -> Result<(), &'static str> {
         .route("/api/v1/systems/{id}", get(api))
         .route("/api/v1/systems/{id}/schema/plans", post(api))
         .route("/api/v1/systems/{id}/schema/plans/{plan}/apply", post(api))
+        .route("/api/v1/clients", post(api))
+        .route("/api/v1/systems/{id}/grants", post(api))
+        .route("/api/v1/systems/{id}/batch", post(api))
+        .route("/api/v1/systems/{id}/query", post(api))
+        .route("/api/v1/systems/{id}/history", post(api))
         .with_state(App {
             targets: Arc::new(targets),
             db,

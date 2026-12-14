@@ -96,3 +96,14 @@ jobs:
           createdb -h localhost -U postgres -O olsetup ol_models
           createdb -h localhost -U postgres -O olsetup ol_records
           cargo test --locked --test deployment -- --ignored
+      - name: Exercise atomic writes and history with a data role
+        env:
+          PGPASSWORD: disposable
+          OL_TEST_URL: postgresql://olsetup:disposable@127.0.0.1:5432/ol_access
+          OL_TEST_A: postgresql://olsetup:disposable@127.0.0.1:5432/ol_business
+          OL_DATA_TEST: postgresql://oldata:disposable@127.0.0.1:5432/ol_business
+        run: |
+          psql -X -h localhost -U postgres -c "CREATE ROLE oldata LOGIN PASSWORD 'disposable'"
+          createdb -h localhost -U postgres -O olsetup ol_access
+          createdb -h localhost -U postgres -O olsetup ol_business
+          cargo test --locked --test records -- --ignored

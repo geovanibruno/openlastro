@@ -96,9 +96,17 @@ pub fn apply(
             return Err(Error::Conflict);
         }
         dest.batch_execute(include_str!("../migrations/system/0002_projection.sql"))?;
+        dest.batch_execute(include_str!("../migrations/system/0003_history.sql"))?;
     }
     if !recovered {
         dest.batch_execute(&compiler::compile(&model, &ids, &request))?;
+        if let Some(role) = targets.runtime_role(alias) {
+            let role = compiler::ident(role);
+            dest.batch_execute(&format!("GRANT USAGE ON SCHEMA data,openlastro TO {role};
+                GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA data TO {role};
+                GRANT SELECT ON openlastro.database_identity,openlastro.schema_deployments TO {role};
+                GRANT SELECT,INSERT ON openlastro.audit_events,openlastro.record_history,openlastro.idempotency_keys,openlastro.query_cursors TO {role};"))?;
+        }
         let physical = compiler::inspect(&mut dest)?;
         dest.execute("INSERT INTO openlastro.schema_deployments(id,schema_version_id,checksum,physical_checksum)
             VALUES($1::text::uuid,$2::text::uuid,$3,$4)",&[&deployment,&plan,&hash,&physical])?;

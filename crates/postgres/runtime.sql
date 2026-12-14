@@ -21,4 +21,6 @@ GRANT UPDATE (finished_at) ON catalog.schema_deployments TO :"runtime";
 GRANT INSERT ON catalog.tables, catalog.columns, catalog.keys, catalog.key_columns,
     catalog.relationships, catalog.relationship_columns, catalog.indexes, catalog.index_columns,
     catalog.constraints, catalog.constraint_columns TO :"runtime";
+GRANT SELECT, INSERT ON catalog.clients, catalog.principals TO :"runtime";
+GRANT SELECT ON catalog.client_groups TO :"runtime";
 COMMIT;

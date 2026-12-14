@@ -22,6 +22,7 @@ pub struct Binding<'a> {
 }
 
 pub struct Destinations {
+    runtime: std::collections::HashMap<String, postgres::Config>,
     approved: std::collections::HashMap<String, postgres::Config>,
 }
 
@@ -39,9 +40,40 @@ impl Destinations {
                 return Err(Error::Unapproved);
             }
         }
-        Ok(Self { approved })
+        Ok(Self {
+            approved,
+            runtime: Default::default(),
+        })
     }
 
+    pub fn with_runtime(
+        mut self,
+        entries: impl IntoIterator<Item = (String, String)>,
+    ) -> Result<Self, Error> {
+        self.runtime = Self::new(entries)?.approved;
+        for (alias, cfg) in &self.runtime {
+            let owner = self.approved.get(alias).ok_or(Error::Unapproved)?;
+            if cfg.get_user().is_none()
+                || cfg.get_user() == owner.get_user()
+                || cfg.get_dbname() != owner.get_dbname()
+                || cfg.get_ports() != owner.get_ports()
+                || cfg.get_hosts() != owner.get_hosts()
+            {
+                return Err(Error::Unapproved);
+            }
+        }
+        Ok(self)
+    }
+    pub(crate) fn runtime_role(&self, alias: &str) -> Option<&str> {
+        self.runtime.get(alias)?.get_user()
+    }
+    pub(crate) fn records(&self, alias: &str) -> Result<Client, Error> {
+        Ok(self
+            .runtime
+            .get(alias)
+            .ok_or(Error::Unapproved)?
+            .connect(NoTls)?)
+    }
     pub fn contains(&self, alias: &str) -> bool {
         self.approved.contains_key(alias)
     }

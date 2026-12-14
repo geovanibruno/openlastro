@@ -115,3 +115,26 @@ decimal parameters, ordered keys, relationships, indexes and numeric checks
 with integer constants. Existing fields cannot be retyped or dropped.
 The first deployment creates the data schema. Use two fresh databases as
 for the systems test and run `cargo test --test deployment -- --ignored`.
+
+## Records and history
+
+Before deployment set OL_DATA_FINANCE and OL_DATA_CONTRACTS to the same
+databases as the corresponding OL_DEST_ entries using separate restricted
+logins. The DDL owner grants local data access during deployment. Only
+synthetic data is supported for development.
+
+POST /api/v1/clients with a name to obtain a new client_id and one-time
+token. POST grants relative to /api/v1/systems/{id} with client_id and
+tables. Each entry accepts name, read and write arrays of field names
+and a history boolean. Grant access explicitly even to the creator.
+Use POST batch with key and operations, POST query with table, columns,
+optional filter, sort, limit and cursor, and POST history with table and id.
+See the [records fixture](../crates/postgres/tests/records.rs) for examples.
+Batch accepts up to 100 operations. Updates and deletes require id and
+version. Use decimal strings. Queries default to 50 rows, maximum 200.
+Cursors expire after 15 minutes and use offsets against the live data.
+History currently allows up to 500 events. Receipts persist indefinitely.
+
+For the records fixture use OL_TEST_URL and OL_TEST_A as in the systems
+test and OL_DATA_TEST for a separate unprivileged login on OL_TEST_A.
+Run `cargo test --test records -- --ignored` on disposable databases.
