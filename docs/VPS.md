@@ -1,10 +1,53 @@
 # OpenLastro 0.1.0 pilot on Debian 13
 
-Use a fresh **Debian 13 x86-64 VPS** with systemd, an SSH key and at least
+Use a fresh **Debian 13 x86-64 VM** with systemd, an SSH key and at least
 2 GB RAM. Start with synthetic records. Keep all original files and an
 independent encrypted backup before considering a real pilot. This build
 has no upgrade wizard, browser interface, public HTTP listener or remote
 MCP endpoint. No data migration is included.
+
+## Home lab shortcut
+
+Use the same package inside a Debian guest on Proxmox. Keep the hypervisor
+separate from the application. A starting allocation is 2 virtual CPUs,
+4 GB RAM and 32 GB disk. Use a stable private address on your home network.
+Access the guest over SSH from your own LAN. No public IP, DNS, router
+port forwarding or cloud account is required. Replace HOST in step 3 with
+the private address. Keep an independent backup outside that guest.
+The guest and host need to run only while the service is needed.
+The installer was exercised in Debian CI. Proxmox itself was not tested.
+
+## Optional Google Cloud Free Tier experiment
+
+For a single-user pilot try a standard e2-micro in us-east1, 30 GB of
+pd-standard including the boot disk, Debian 13 amd64 and PostgreSQL on
+the same VM. Check the [monthly limits](https://cloud.google.com/free)
+on your billing account. This smaller machine has 1 GB of memory and
+shared CPU. Use the release binaries. Avoid running a second PostgreSQL
+cluster if memory is tight. Monitor memory, disk space and network usage.
+Do not retain multiple full backups on the boot disk.
+
+Use [IAP SSH](https://docs.cloud.google.com/iap/docs/using-tcp-forwarding)
+with a dedicated VPC rule allowing TCP 22 from 35.235.240.0/20 to this
+VM only, and remove any broad SSH rule. Keep the API private. Grant only
+the necessary IAP and SSH permissions. Use an ephemeral external IPv4 for
+installation and maintenance if needed, then remove it after verifying IAP.
+Without outbound internet access, package downloads and OS updates need
+a separate maintenance plan. IAP handles inbound access only. Avoid
+leaving Cloud NAT or external IPv4 enabled when targeting minimal cost.
+Check [network pricing](https://cloud.google.com/vpc/network-pricing).
+Use billing alerts. Alerts do not enforce a spending cap.
+
+With gcloud and OpenSSH in a Linux client shell, replace the tunnel in
+step 3 with the following, substituting the VM name, project and zone.
+
+```bash
+gcloud compute ssh VM --project PROJECT --zone us-east1-b --tunnel-through-iap -- -N -L 127.0.0.1:8787:127.0.0.1:8787
+```
+
+This is an alternative to a private home VM. The container test limits
+the workload to 1 GiB RAM with no swap and 0.25 CPU. It does not model
+the VM kernel, background agents, systemd, disk throughput or billing.
 
 ## 1. Provision and install
 

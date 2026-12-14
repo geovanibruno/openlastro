@@ -37,7 +37,7 @@ and contracts, denied an invalid reference, corrected a classification
 across two versions and rejected partial export. Independent validators
 accepted the OpenAPI document and portable schema.
 
-- Use only fresh disposable databases. No upgrade path or automated restore
+- Use fresh databases and keep independent backups. No upgrade path or automated restore
   workflow is provided. Conflicting aliases can retain pending reservations.
   Failed or divergent deployments can require operator reconciliation.
 - Modeling supports new tables and retirement. Checks compare numeric
@@ -55,6 +55,6 @@ accepted the OpenAPI document and portable schema.
 
 ## Next task
 
-Run 49194312918 reached Debian readiness after correcting the listener. The Python fixture had a duplicate name argument. Retest the corrected fixture and recovery before tagging. Gather feedback before data migration.
+[0.1.0](https://github.com/geovanibruno/openlastro/releases/tag/v0.1.0) was published as a prerelease from 2c30304 in run 49194877482 with Linux and Windows packages and checksums. Debian container checks verified a synthetic record and its history after physical restore. The locked dependency review included license metadata and comparison to RustSec 9af89d8. No real VM or provider billing test has been performed. Verify the constrained container run and gather pilot feedback before data migration.
 Configurable history and generic evidence enforcement remain deferred
 under [D06 and D07](adr/0004-history.md).

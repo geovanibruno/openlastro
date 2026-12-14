@@ -38,5 +38,10 @@ runuser -u postgres -- /usr/lib/postgresql/17/bin/pg_ctl -D /restore/var/lib/pos
 cd /tmp/pilot
 start
 python3 test.py verify
+if [[ -r /sys/fs/cgroup/memory.peak ]]; then
+    echo "Container memory peak in bytes (includes apt, cache and restore)"
+    cat /sys/fs/cgroup/memory.peak
+    cat /sys/fs/cgroup/memory.events
+fi
 stop
 runuser -u postgres -- /usr/lib/postgresql/17/bin/pg_ctl -D /restore/var/lib/postgresql/17/openlastro -m fast -w stop

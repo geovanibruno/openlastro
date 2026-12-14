@@ -39,7 +39,7 @@ jobs:
           mkdir target/pilot
           tar -xzf target/dist/*.tar.gz -C target/pilot --strip-components=1
           cp deploy/debian/test.* target/pilot/
-          docker run --rm -v "$PWD/target/pilot:/tmp/pilot:ro" debian:13-slim bash /tmp/pilot/test.sh
+          docker run --rm --memory=1g --memory-swap=1g --cpus=0.25 -v "$PWD/target/pilot:/tmp/pilot:ro" debian:13-slim bash /tmp/pilot/test.sh
       - uses: actions/upload-artifact@v4
         if: runner.os != 'macOS'
         with:
