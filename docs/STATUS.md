@@ -24,7 +24,10 @@ checks and [OpenAPI](openapi.json) for the loopback operation names.
 
 ## Evidence and limits
 
-Windows GNU Rust 1.90.0 and PostgreSQL 17.6 passed formatting, Clippy,
+Tested implementation revision `2072579` on Windows with GNU Rust 1.90.0
+and PostgreSQL 17.6. Both the isolated demonstration and interactive
+walkthrough passed, including restricted metadata discovery, independent
+contract validation and clean shutdown. Local checks passed formatting, Clippy,
 workspace tests, release build, both SQL fixtures and five opt-in database
 tests. Coverage includes competing initializations, alias conflicts,
 interrupted activation, cross-table constraints, publication recovery,
