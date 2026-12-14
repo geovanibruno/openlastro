@@ -1,7 +1,7 @@
 use postgres::{Client, NoTls};
 use sha2::Digest;
 
-const MIGRATIONS: [&str; 7] = [
+const MIGRATIONS: [&str; 8] = [
     super::REGISTRY,
     include_str!("../migrations/catalog/0002_access.sql"),
     include_str!("../migrations/catalog/0003_groups.sql"),
@@ -9,6 +9,7 @@ const MIGRATIONS: [&str; 7] = [
     include_str!("../migrations/catalog/0005_relations.sql"),
     include_str!("../migrations/catalog/0006_versions.sql"),
     include_str!("../migrations/catalog/0007_records.sql"),
+    include_str!("../migrations/catalog/0008_requests.sql"),
 ];
 
 #[derive(Debug, PartialEq)]

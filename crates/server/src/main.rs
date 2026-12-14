@@ -32,6 +32,8 @@ async fn api(
         .and_then(|v| v.strip_prefix("Bearer "))
         .unwrap_or("")
         .to_owned();
+    let request = Arc::new(std::sync::OnceLock::<String>::new());
+    let correlation = request.clone();
     let result = tokio::task::spawn_blocking(move || {
         let _permit = app
             .slots
@@ -39,6 +41,7 @@ async fn api(
             .map_err(|_| access::Error::Storage)?;
         let mut db = app.db.connect(NoTls)?;
         access::verify_runtime(&mut db)?;
+        let _ = correlation.set(openlastro_postgres::access::start_request(&mut db)?);
         let op = match path.as_str() {
             "/ready" => {
                 return Ok(json!({"ready":true}));
@@ -90,6 +93,15 @@ async fn api(
             )?;
             return Ok(json!({"id":created.id,"name":created.name}));
         }
+        if path.as_str().ends_with("/schema") || path.as_str().ends_with("/export") {
+            let system = uri.path().split('/').nth(4).ok_or(access::Error::Invalid)?;
+            return openlastro_postgres::export::describe(
+                &mut db,
+                &res.identity,
+                system,
+                path.as_str().ends_with("/export"),
+            );
+        }
         if path.as_str().ends_with("/apply") {
             let parts: Vec<_> = uri.path().split('/').collect();
             return openlastro_postgres::apply::apply(
@@ -139,6 +151,12 @@ async fn api(
             json!({"error":"unavailable"}),
         ),
     };
+    let mut body = body;
+    if !status.is_success()
+        && let Some(id) = request.get()
+    {
+        body["request_id"] = json!(id);
+    }
     (status, [("cache-control", "no-store")], Json(body))
 }
 
@@ -181,6 +199,17 @@ async fn main() -> Result<(), &'static str> {
         .route("/api/v1/systems/{id}/batch", post(api))
         .route("/api/v1/systems/{id}/query", post(api))
         .route("/api/v1/systems/{id}/history", post(api))
+        .route("/api/v1/systems/{id}/schema", get(api))
+        .route("/api/v1/systems/{id}/schema/export", get(api))
+        .route(
+            "/openapi.json",
+            get(|| async {
+                Json(
+                    serde_json::from_str::<Value>(include_str!("../../../docs/openapi.json"))
+                        .expect("embedded specification"),
+                )
+            }),
+        )
         .with_state(App {
             targets: Arc::new(targets),
             db,

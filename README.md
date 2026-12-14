@@ -8,7 +8,7 @@ A **system of record** is the authoritative source for a defined set of facts. T
 
 > **In development · targeting 0.1.0**
 >
-> The workspace includes early Rust model planning and PostgreSQL identity checks. The CLI and server are placeholders. The capabilities below describe the target design. See [implementation status](docs/STATUS.md) for progress.
+> A local test build is ready for synthetic data. Follow the [Windows walkthrough](docs/HANDOFF.md) to start an isolated installation, test authenticated REST and MCP, and inspect portable export. See [implementation status](docs/STATUS.md) for limits.
 
 ## What agentic-first means
 

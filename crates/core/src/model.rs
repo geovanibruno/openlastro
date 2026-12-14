@@ -230,12 +230,22 @@ impl Model {
             .iter()
             .find(|t| t.name == name && !self.retired_tables.contains(&t.name))
     }
-    pub fn expand(&self, mut request: Request) -> Result<(Self, Request), Vec<String>> {
-        let mut next = self.clone();
-        let mut errors = Vec::new();
+    pub fn expand(&self, request: Request) -> Result<(Self, Request), Vec<String>> {
         if request.changes.is_empty() || request.changes.len() > 64 {
             return Err(vec!["changes: invalid_count".into()]);
         }
+        self.validate(request)
+    }
+    pub fn validate_export(tables: &[Table]) -> Result<(), Vec<String>> {
+        Self::default()
+            .validate(Request {
+                changes: tables.iter().cloned().map(Change::CreateTable).collect(),
+            })
+            .map(|_| ())
+    }
+    fn validate(&self, mut request: Request) -> Result<(Self, Request), Vec<String>> {
+        let mut next = self.clone();
+        let mut errors = Vec::new();
         for (i, op) in request.changes.iter_mut().enumerate() {
             let path = format!("changes[{i}]");
             match op {

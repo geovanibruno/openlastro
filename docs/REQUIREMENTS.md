@@ -22,6 +22,14 @@ The following acceptance checks define the first functional release. IDs remain 
 | OPS-01 | Verify restored identities and model state | Block writes on mismatch |
 | DEM-01 | Complete the [finance demonstration](ROADMAP.md) | Run from an empty catalog without manual SQL or a GUI |
 
+## Local test contract
+
+The [OpenAPI document](openapi.json) lists operation names and top-level inputs.
+The [walkthrough](HANDOFF.md) exercises DEM-01 and IAM-03 through local clients.
+Schema managers can export complete active definitions only. Readers receive
+filtered table and column descriptions. Current limits and deferred verification
+are tracked in [status](STATUS.md).
+
 ## Later guarantees
 
 - DIR-01. Preserve directive authorship, scope, validity and declared usage by immutable version. A declaration cannot authorize a write.

@@ -122,3 +122,13 @@ pub fn verify_runtime(db: &mut Client) -> Result<(), Error> {
     db.query("SELECT 1 FROM catalog.effective_permissions LIMIT 0", &[])?;
     Ok(())
 }
+
+/// Each HTTP call owns a fresh connection.
+pub fn start_request(db: &mut Client) -> Result<String, Error> {
+    Ok(db
+        .query_one(
+            "SELECT set_config('openlastro.request_id',gen_random_uuid()::text,false)",
+            &[],
+        )?
+        .get(0))
+}

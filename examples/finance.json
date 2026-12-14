@@ -1,0 +1,180 @@
+{
+  "changes": [
+    {
+      "create_table": {
+        "name": "institutions",
+        "columns": [
+          {
+            "name": "code",
+            "type": "text"
+          },
+          {
+            "name": "name",
+            "type": "text"
+          }
+        ],
+        "keys": [
+          {
+            "kind": "primary",
+            "columns": [
+              "code"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "create_table": {
+        "name": "accounts",
+        "columns": [
+          {
+            "name": "code",
+            "type": "text"
+          },
+          {
+            "name": "institution",
+            "type": "text"
+          }
+        ],
+        "keys": [
+          {
+            "kind": "primary",
+            "columns": [
+              "code"
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "columns": [
+              "institution"
+            ],
+            "target_table": "institutions",
+            "target_key": "key_1"
+          }
+        ]
+      }
+    },
+    {
+      "create_table": {
+        "name": "categories",
+        "columns": [
+          {
+            "name": "code",
+            "type": "text"
+          },
+          {
+            "name": "label",
+            "type": "text"
+          }
+        ],
+        "keys": [
+          {
+            "kind": "primary",
+            "columns": [
+              "code"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "create_table": {
+        "name": "transactions",
+        "columns": [
+          {
+            "name": "code",
+            "type": "text"
+          },
+          {
+            "name": "account",
+            "type": "text"
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "precision": 18,
+            "scale": 2
+          },
+          {
+            "name": "date",
+            "type": "date"
+          }
+        ],
+        "keys": [
+          {
+            "kind": "primary",
+            "columns": [
+              "code"
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "columns": [
+              "account"
+            ],
+            "target_table": "accounts",
+            "target_key": "key_1"
+          }
+        ],
+        "indexes": [
+          {
+            "columns": [
+              {
+                "column": "account"
+              },
+              {
+                "column": "date",
+                "direction": "DESC"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "create_table": {
+        "name": "classifications",
+        "columns": [
+          {
+            "name": "code",
+            "type": "text"
+          },
+          {
+            "name": "purchase",
+            "type": "text"
+          },
+          {
+            "name": "category",
+            "type": "text"
+          }
+        ],
+        "keys": [
+          {
+            "kind": "primary",
+            "columns": [
+              "code"
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "columns": [
+              "purchase"
+            ],
+            "target_table": "transactions",
+            "target_key": "key_1"
+          },
+          {
+            "columns": [
+              "category"
+            ],
+            "target_table": "categories",
+            "target_key": "key_1"
+          }
+        ]
+      }
+    }
+  ]
+}

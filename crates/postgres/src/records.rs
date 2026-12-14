@@ -8,6 +8,12 @@ use openlastro_core::model::{Field, Kind, Model, Table};
 use postgres::{Client, Transaction};
 use serde_json::{Value, json};
 
+fn data_error(err: postgres::Error) -> Error {
+    match err.code().map(|c| &c.code()[..2]) {
+        Some("22" | "23") => Error::Invalid,
+        _ => Error::Storage,
+    }
+}
 fn parse(row: postgres::Row) -> Result<Value, Error> {
     serde_json::from_str(row.get(0)).map_err(|_| Error::Storage)
 }
@@ -16,7 +22,7 @@ fn string<'a>(v: &'a Value, k: &str) -> Result<&'a str, Error> {
 }
 fn valid(f: &Field, v: &Value) -> bool {
     if v.is_null() {
-        return f.nullable || f.kind == Kind::Json;
+        return f.nullable;
     }
     let s = v.as_str().unwrap_or("");
     match f.kind {
@@ -164,10 +170,13 @@ impl Scope<'_> {
             )?);
         }
         if op == "delete" {
-            if tx.execute(
-                &format!("DELETE FROM {table} WHERE _ol_id=$1::text::uuid AND _ol_version=$2"),
-                &[&id, &version],
-            )? != 1
+            if tx
+                .execute(
+                    &format!("DELETE FROM {table} WHERE _ol_id=$1::text::uuid AND _ol_version=$2"),
+                    &[&id, &version],
+                )
+                .map_err(data_error)?
+                != 1
             {
                 return Err(Error::Conflict);
             }
@@ -186,7 +195,8 @@ impl Scope<'_> {
                 tx.query_one(
                     &format!("INSERT INTO {table} ({names}) {source} RETURNING {projection}"),
                     &[&values],
-                )?
+                )
+                .map_err(data_error)?
             } else {
                 tx.query_one(
                     &format!(
@@ -194,7 +204,8 @@ impl Scope<'_> {
                     WHERE _ol_id=$2::text::uuid AND _ol_version=$3 RETURNING {projection}"
                     ),
                     &[&values, &id, &version],
-                )?
+                )
+                .map_err(data_error)?
             };
             after = Some(parse(row)?);
         }
@@ -410,7 +421,7 @@ pub fn execute(
 ) -> Result<Value, Error> {
     let mut catalog = db.transaction()?;
     let row=catalog.query_opt("SELECT s.current_version_id::text,v.definition::text,v.checksum,d.connection_ref,
-        s.installation_id::text,d.id::text,dep.id::text,gen_random_uuid()::text
+        s.installation_id::text,d.id::text,dep.id::text,coalesce(current_setting('openlastro.request_id',true),gen_random_uuid()::text)
         FROM catalog.systems s JOIN catalog.databases d ON d.system_id=s.id
         JOIN catalog.schema_versions v ON v.id=s.current_version_id JOIN catalog.schema_deployments dep ON dep.schema_version_id=v.id
         WHERE s.id::text=$1 AND s.status='active' AND EXISTS(SELECT FROM catalog.effective_permissions p
