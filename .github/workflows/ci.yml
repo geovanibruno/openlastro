@@ -78,3 +78,12 @@ jobs:
           createdb -h localhost -U postgres -O olsetup ol_a
           createdb -h localhost -U postgres -O olsetup ol_b
           cargo test --locked --test destinations -- --ignored
+      - name: Resume system activation after local commit
+        env:
+          PGPASSWORD: disposable
+          OL_TEST_URL: postgresql://olsetup:disposable@127.0.0.1:5432/ol_registry
+          OL_TEST_A: postgresql://olsetup:disposable@127.0.0.1:5432/ol_destination
+        run: |
+          createdb -h localhost -U postgres -O olsetup ol_registry
+          createdb -h localhost -U postgres -O olsetup ol_destination
+          cargo test --locked --test systems -- --ignored

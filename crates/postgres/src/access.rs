@@ -4,6 +4,9 @@ use sha2::{Digest, Sha256};
 #[derive(Debug, PartialEq)]
 pub enum Error {
     Denied,
+    Hidden,
+    Invalid,
+    Conflict,
     Storage,
 }
 

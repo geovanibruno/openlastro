@@ -5,6 +5,7 @@ use axum::{
     routing::{get, post},
 };
 use openlastro_postgres::access::{self, Operation};
+use openlastro_postgres::{destination::Destinations, systems};
 use postgres::{Config, NoTls};
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -13,6 +14,7 @@ use tokio::sync::Semaphore;
 #[derive(Clone)]
 struct App {
     db: Config,
+    targets: Arc<Destinations>,
     slots: Arc<Semaphore>,
 }
 
@@ -20,6 +22,9 @@ async fn api(
     State(app): State<App>,
     path: MatchedPath,
     headers: HeaderMap,
+    uri: axum::http::Uri,
+    method: axum::http::Method,
+    body: axum::body::Bytes,
 ) -> (StatusCode, [(&'static str, &'static str); 1], Json<Value>) {
     let token = headers
         .get("authorization")
@@ -43,6 +48,33 @@ async fn api(
             _ => Operation::Discover,
         };
         let res = access::execute(&mut db, &token, op)?;
+        if path.as_str() == "/api/v1/systems" && method == axum::http::Method::POST {
+            let data: Value = serde_json::from_slice(&body).map_err(|_| access::Error::Invalid)?;
+            if data.as_object().map(|m| m.len()) != Some(3) || data["grant_self"] != "manage_system"
+            {
+                return Err(access::Error::Invalid);
+            }
+            let created = systems::register(
+                &mut db,
+                &app.targets,
+                &res.identity,
+                data["name"].as_str().ok_or(access::Error::Invalid)?,
+                data["destination"].as_str().ok_or(access::Error::Invalid)?,
+            )?;
+            return Ok(json!({"id":created.id,"name":created.name}));
+        }
+        if path.as_str().starts_with("/api/v1/systems") {
+            let filter = uri.path().strip_prefix("/api/v1/systems/");
+            let items: Vec<_> = systems::visible(&mut db, &res.identity, filter)?
+                .into_iter()
+                .map(|s| json!({"id":s.id,"name":s.name}))
+                .collect();
+            return Ok(if filter.is_some() {
+                items[0].clone()
+            } else {
+                json!({"systems":items})
+            });
+        }
         Ok(match path.as_str() {
             "/api/v1/me/rotate" => json!({"token":res.replacement}),
             "/api/v1/me/revoke" => json!({"revoked":true}),
@@ -56,6 +88,11 @@ async fn api(
         Ok(Err(access::Error::Denied)) => {
             (StatusCode::UNAUTHORIZED, json!({"error":"unauthorized"}))
         }
+        Ok(Err(access::Error::Hidden)) => (StatusCode::NOT_FOUND, json!({"error":"not_found"})),
+        Ok(Err(access::Error::Invalid)) => {
+            (StatusCode::BAD_REQUEST, json!({"error":"invalid_input"}))
+        }
+        Ok(Err(access::Error::Conflict)) => (StatusCode::CONFLICT, json!({"error":"conflict"})),
         _ => (
             StatusCode::SERVICE_UNAVAILABLE,
             json!({"error":"unavailable"}),
@@ -76,6 +113,11 @@ async fn main() -> Result<(), &'static str> {
         return Err("Local database required");
     }
     db.connect_timeout(std::time::Duration::from_secs(3));
+    let targets = Destinations::new(std::env::vars().filter_map(|(k, v)| {
+        k.strip_prefix("OL_DEST_")
+            .map(|name| (name.to_ascii_lowercase(), v))
+    }))
+    .map_err(|_| "Invalid destination")?;
     let router = Router::new()
         .route("/health", get(|| async { Json(json!({"ok":true})) }))
         .route("/ready", get(api))
@@ -83,7 +125,10 @@ async fn main() -> Result<(), &'static str> {
         .route("/api/v1/me/capabilities", get(api))
         .route("/api/v1/me/rotate", post(api))
         .route("/api/v1/me/revoke", post(api))
+        .route("/api/v1/systems", get(api).post(api))
+        .route("/api/v1/systems/{id}", get(api))
         .with_state(App {
+            targets: Arc::new(targets),
             db,
             slots: Arc::new(Semaphore::new(8)),
         });

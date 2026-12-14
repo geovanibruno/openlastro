@@ -42,6 +42,9 @@ impl Destinations {
         Ok(Self { approved })
     }
 
+    pub fn contains(&self, alias: &str) -> bool {
+        self.approved.contains_key(alias)
+    }
     fn connect(&self, alias: &str) -> Result<Client, Error> {
         Ok(self
             .approved

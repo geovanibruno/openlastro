@@ -76,3 +76,25 @@ For the destination integration test set OL_TEST_A and OL_TEST_B to
 two distinct empty disposable databases owned by restricted setup roles.
 Run `cargo test --test destinations -- --ignored`. Discard both after
 the test. It commits synthetic identities and simulates marker drift.
+
+## Dedicated destinations
+
+Before starting the server, set OL_DEST_FINANCE and OL_DEST_CONTRACTS
+to restricted DDL owner URLs for separate empty loopback databases.
+The server lowercases the alias after OL_DEST_. Keep these settings out
+of client environments. On a freshly initialized catalog apply runtime.sql.
+An administrator with grant authority can POST /api/v1/systems with
+`{"name":"finance","destination":"finance","grant_self":"manage_system"}`.
+The self-grant is required explicitly. Only an approved alias is accepted.
+GET /api/v1/systems lists active systems with discovery or management
+permission. GET /api/v1/systems/{id} hides inaccessible systems with 404.
+
+Registration reserves the name and alias before making a local claim.
+Retry an interrupted registration with identical arguments. A conflicting
+destination leaves a pending reservation for operator reconciliation.
+An active duplicate returns 409. Never point an alias at a new database
+to recover a previously claimed binding without checking its identity.
+
+Set both disposable destination variables to include registration in the
+Windows smoke test. For the recovery test use fresh OL_TEST_URL and
+OL_TEST_A databases and run `cargo test --test systems -- --ignored`.

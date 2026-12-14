@@ -15,6 +15,16 @@ try {
     $identity = Invoke-RestMethod $me -Headers $headers
     $caps = Invoke-RestMethod "$me/capabilities" -Headers $headers
     if ($caps.grants[0][1] -ne 'administer') { throw 'Missing grant' }
+    if ($env:OL_DEST_FINANCE -and $env:OL_DEST_CONTRACTS) {
+        $systems = "$base/api/v1/systems"
+        foreach ($name in 'finance','contracts') {
+            $body = @{name=$name;destination=$name;grant_self='manage_system'} | ConvertTo-Json
+            $item = Invoke-RestMethod $systems -Method Post -ContentType application/json -Body $body -Headers $headers
+            if ((Invoke-RestMethod "$systems/$($item.id)" -Headers $headers).name -ne $name) { throw 'System mismatch' }
+        }
+        if ((Invoke-RestMethod $systems -Headers $headers).systems.Count -ne 2) { throw 'Missing systems' }
+        'System registration passed'
+    }
     $next = (Invoke-RestMethod "$me/rotate" -Method Post -Headers $headers).token
     function Assert-Unauthorized($auth) {
         try { Invoke-RestMethod $me -Headers $auth | Out-Null }
