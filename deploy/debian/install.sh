@@ -19,7 +19,8 @@ install -m 755 openlastro-cli openlastro-server /usr/local/bin/
 useradd --system --user-group --no-create-home --shell /usr/sbin/nologin openlastro
 install -d -m 700 /etc/openlastro
 install -m 644 openlastro.service /etc/systemd/system/openlastro.service
-pg_createcluster 17 openlastro -p 56438 -o listen_addresses=127.0.0.1 --locale=C -e UTF8 -- --auth-host=scram-sha-256 --auth-local=peer
+pg_createcluster 17 openlastro -p 56438 --locale=C -e UTF8 -- --auth-host=scram-sha-256 --auth-local=peer
+echo "listen_addresses = '127.0.0.1'" >> /etc/postgresql/17/openlastro/postgresql.conf
 pg_ctlcluster 17 openlastro start
 umask 077
 catalog=$(openssl rand -hex 32)

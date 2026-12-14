@@ -55,6 +55,6 @@ accepted the OpenAPI document and portable schema.
 
 ## Next task
 
-Verify native packages and the Debian recovery rehearsal in CI, then publish the pilot. Gather feedback before data migration.
+Run 49194025986 exposed invalid quoting in the initial Debian listener configuration. Retest the corrected installer and recovery before tagging. Gather feedback before data migration.
 Configurable history and generic evidence enforcement remain deferred
 under [D06 and D07](adr/0004-history.md).
