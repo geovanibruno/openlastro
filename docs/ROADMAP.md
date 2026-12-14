@@ -2,7 +2,7 @@
 
 ## 0.1.0 · First functional release
 
-These are development checkpoints within one release.
+These are development checkpoints within one release. Follow the [execution plan](EXECUTION.md) for implementation order and acceptance checks.
 
 1. Review the catalog and physical constraints. Establish reproducible tooling, workspace and CI.
 2. Bootstrap the catalog, client credentials, grants and capability discovery.

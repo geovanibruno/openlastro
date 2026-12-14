@@ -1,5 +1,7 @@
 /docs/CONTEXTO-INICIAL.md
 /target/
+/.codex/
+/NVIDIA Corporation/umdlogs/
 .env
 .env.*
 !.env.example

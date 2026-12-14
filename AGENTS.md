@@ -1,6 +1,6 @@
 # Working on OpenLastro
 
-1. Read [status](docs/STATUS.md) for the active task and review gates, then the [roadmap](docs/ROADMAP.md).
+1. Read [status](docs/STATUS.md) for the active task, then the [roadmap](docs/ROADMAP.md) and [execution plan](docs/EXECUTION.md).
 2. Read the [vision](docs/VISION.md), [requirements](docs/REQUIREMENTS.md) and [architecture](docs/ARCHITECTURE.md). Follow the linked accepted decisions.
 3. For persistence, review [the model](docs/DATA-MODEL.md) and relevant migrations. Follow [development](docs/DEVELOPMENT.md) for checks.
 4. Inspect the working tree and applicable directory instructions. Preserve unrelated changes. Resume the first unblocked task and verify it before reporting completion.
